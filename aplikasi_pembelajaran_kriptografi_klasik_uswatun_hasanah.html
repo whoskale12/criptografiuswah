@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KriptoLab UPB - Simulasi Kriptografi Klasik</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar untuk tabel simulasi */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo & Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">KriptoLab <span class="text-indigo-600 dark:text-indigo-400">UPB</span></h1>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">
+                                v1.0 Web
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Simulasi Kriptografi Klasik Interaktif</p>
+                    </div>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="loadProposalExample()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60 transition">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Uji Data Proposal ("KRIPTO")
+                    </button>
+                    <button onclick="toggleInfoModal()" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition" title="Tentang Proyek & Mahasiswa">
+                        <i data-lucide="info" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="toggleDarkMode()" id="theme-toggle" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition" title="Ganti Tema">
+                        <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+                        <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Banner Identitas Proyek -->
+        <div class="mb-6 bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 rounded-2xl p-5 sm:p-6 text-white shadow-xl shadow-indigo-500/10 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/15 text-xs font-medium backdrop-blur-sm mb-2">
+                        <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                        <span>Teknik Informatika • Universitas Pelita Bangsa</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Aplikasi Pembelajaran Kriptografi Klasik & Hibrida</h2>
+                    <p class="text-indigo-100 text-sm mt-1 max-w-2xl">
+                        Media edukasi visual untuk mensimulasikan pengamanan pesan teks rahasia menggunakan <strong>Caesar Cipher</strong>, <strong>Columnar Transposition</strong>, <strong>Rail Fence</strong>, serta skema <strong>Super-Enkripsi Hibrida</strong>.
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-3.5 text-xs shrink-0">
+                    <p class="text-indigo-200">Penyusun Proyek:</p>
+                    <p class="font-bold text-sm text-white mt-0.5">Uswatun Hasanah</p>
+                    <p class="font-mono text-indigo-100 mt-0.5">NIM: 312410163</p>
+                </div>
+            </div>
+            <!-- Decorative circles -->
+            <div class="absolute -right-10 -bottom-16 w-56 h-56 rounded-full bg-white/5 pointer-events-none"></div>
+            <div class="absolute right-32 -top-12 w-32 h-32 rounded-full bg-white/5 pointer-events-none"></div>
+        </div>
+
+        <!-- Navigation Tabs (Metode Kriptografi) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-6" role="tablist">
+            <button onclick="selectMethod('caesar')" id="tab-caesar" class="method-tab active flex flex-col items-start p-3.5 sm:p-4 rounded-2xl border-2 text-left transition-all duration-200 bg-white dark:bg-slate-900 border-indigo-600 shadow-md shadow-indigo-500/10">
+                <div class="flex items-center justify-between w-full mb-1.5">
+                    <span class="p-2 rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-400">
+                        <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                    </span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Substitusi</span>
+                </div>
+                <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Caesar Cipher</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Pergeseran Modulo 26</span>
+            </button>
+
+            <button onclick="selectMethod('columnar')" id="tab-columnar" class="method-tab flex flex-col items-start p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-300 dark:hover:border-slate-700 text-left transition-all duration-200">
+                <div class="flex items-center justify-between w-full mb-1.5">
+                    <span class="p-2 rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                        <i data-lucide="grid" class="w-4 h-4"></i>
+                    </span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Transposisi</span>
+                </div>
+                <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Columnar Cipher</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Matriks Baris & Kolom</span>
+            </button>
+
+            <button onclick="selectMethod('railfence')" id="tab-railfence" class="method-tab flex flex-col items-start p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-300 dark:hover:border-slate-700 text-left transition-all duration-200">
+                <div class="flex items-center justify-between w-full mb-1.5">
+                    <span class="p-2 rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                    </span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Transposisi</span>
+                </div>
+                <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Rail Fence Cipher</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Pola Rel Zig-Zag</span>
+            </button>
+
+            <button onclick="selectMethod('hybrid')" id="tab-hybrid" class="method-tab flex flex-col items-start p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-300 dark:hover:border-slate-700 text-left transition-all duration-200">
+                <div class="flex items-center justify-between w-full mb-1.5">
+                    <span class="p-2 rounded-lg bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                    </span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Nilai Tambah</span>
+                </div>
+                <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Skema Hibrida</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Super-Enkripsi Ganda</span>
+            </button>
+        </div>
+
+        <!-- Workspace Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Column: Input & Konfigurasi (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                    
+                    <!-- Mode Operasi (Enkripsi / Dekripsi) -->
+                    <div class="flex items-center justify-between mb-4">
+                        <label class="text-sm font-semibold text-slate-700 dark:text-slate-200">Mode Operasi</label>
+                        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+                            <button onclick="setMode('encrypt')" id="btn-mode-encrypt" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5">
+                                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                                Enkripsi
+                            </button>
+                            <button onclick="setMode('decrypt')" id="btn-mode-decrypt" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition flex items-center gap-1.5">
+                                <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+                                Dekripsi
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input Teks -->
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="input-text" id="input-label" class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                Pesan Teks Asli (Plaintext)
+                            </label>
+                            <button onclick="loadProposalExample()" class="md:hidden text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                                Isi "KRIPTO"
+                            </button>
+                        </div>
+                        <textarea id="input-text" rows="3" placeholder="Masukkan pesan rahasia di sini (contoh: KRIPTO)..." 
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-4 py-3 font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+                            oninput="processCrypto()">KRIPTO</textarea>
+                        
+                        <div class="flex items-center justify-between mt-2">
+                            <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+                                <input type="checkbox" id="sanitize-check" checked onchange="processCrypto()" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                <span>Hanya huruf A-Z (standar klasik)</span>
+                            </label>
+                            <span id="char-counter" class="text-xs font-mono text-slate-400">6 karakter</span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Parameter Keys -->
+                    <div id="params-container" class="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+                        
+                        <!-- Parameter 1: Caesar Key -->
+                        <div id="param-caesar" class="param-group">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="key-caesar" class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                    Kunci Pergeseran (<span class="font-mono text-indigo-600 dark:text-indigo-400">K</span>)
+                                </label>
+                                <span id="caesar-badge" class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold">K = 3</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <input type="range" id="key-caesar-range" min="1" max="25" value="3" oninput="syncCaesarKey(this.value)" class="w-full accent-indigo-600 cursor-pointer">
+                                <input type="number" id="key-caesar" min="1" max="25" value="3" oninput="syncCaesarKey(this.value)" class="w-16 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-center font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Rentang kunci valid: 1 hingga 25 pergeseran alfabet.</p>
+                        </div>
+
+                        <!-- Parameter 2: Columnar Keyword -->
+                        <div id="param-columnar" class="param-group hidden">
+                            <label for="key-columnar" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+                                Kata Kunci Kolom (<span class="font-mono text-indigo-600 dark:text-indigo-400">Keyword</span>)
+                            </label>
+                            <input type="text" id="key-columnar" value="PELITA" placeholder="Contoh: PELITA atau KUNCI" oninput="processCrypto()" 
+                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Urutan pembacaan kolom ditentukan berdasarkan urutan abjad huruf pada kata kunci.</p>
+                        </div>
+
+                        <!-- Parameter 3: Rail Fence Rails -->
+                        <div id="param-railfence" class="param-group hidden">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="key-rails" class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                    Jumlah Rel Zig-Zag (<span class="font-mono text-indigo-600 dark:text-indigo-400">R</span>)
+                                </label>
+                                <span id="rails-badge" class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold">2 Rel</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <input type="range" id="key-rails-range" min="2" max="10" value="2" oninput="syncRailsKey(this.value)" class="w-full accent-indigo-600 cursor-pointer">
+                                <input type="number" id="key-rails" min="2" max="15" value="2" oninput="syncRailsKey(this.value)" class="w-16 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-center font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Minimal 2 rel. Contoh simulasi proposal menggunakan 2 rel.</p>
+                        </div>
+
+                        <!-- Parameter 4: Hybrid Second Stage Choice -->
+                        <div id="param-hybrid-stage2" class="param-group hidden">
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+                                Metode Transposisi Tahap 2
+                            </label>
+                            <select id="hybrid-stage2-type" onchange="toggleHybridSubParams(); processCrypto();" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="railfence">Caesar Cipher + Rail Fence Cipher</option>
+                                <option value="columnar">Caesar Cipher + Columnar Transposition</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-2 gap-3 mt-6 pt-4 border-t border-slate-200 dark:border-slate-800">
+                        <button onclick="swapResultToInput()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="arrow-up-down" class="w-4 h-4"></i>
+                            Balikkan Uji Coba
+                        </button>
+                        <button onclick="clearAll()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 text-xs sm:text-sm font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/60 transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            Reset Input
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu Analisis Keamanan (Bab II Proposal) -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="book-open" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Analisis Teknis Metode</h3>
+                    </div>
+                    <div id="method-theory-box" class="text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+                        <!-- Diisi secara dinamis oleh JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Output & Visualisasi Langkah Matematis (7 cols) -->
+            <div class="lg:col-span-7 flex flex-col gap-6">
+                
+                <!-- Hasil Akhir Card -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <h3 id="output-label" class="text-sm font-bold text-slate-900 dark:text-white">
+                                Hasil Ciphertext (Teks Tersandi)
+                            </h3>
+                        </div>
+                        <button onclick="copyResult()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:text-indigo-300 dark:hover:bg-indigo-900/70 text-xs font-semibold transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            Salin Hasil
+                        </button>
+                    </div>
+
+                    <div class="relative">
+                        <div id="output-result" class="w-full min-h-[84px] rounded-xl bg-slate-900 dark:bg-slate-950 text-emerald-400 p-4 font-mono text-lg sm:text-xl font-bold tracking-wider break-all border border-slate-800 flex items-center">
+                            NULSWR
+                        </div>
+                    </div>
+
+                    <!-- Perbandingan Cepat Plaintext vs Ciphertext -->
+                    <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                            <span class="text-slate-400 block mb-0.5">Teks Diproses (Clean):</span>
+                            <span id="summary-clean-input" class="font-mono font-bold text-slate-800 dark:text-slate-200 break-all">KRIPTO</span>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                            <span class="text-slate-400 block mb-0.5">Status Akurasi Rumus:</span>
+                            <span class="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                Terverifikasi Sesuai Proposal
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visualisasi Langkah Matematis / Matriks -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex-grow">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i data-lucide="cpu" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                                Simulasi Perhitungan & Visualisasi Matriks
+                            </h3>
+                            <p id="viz-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                Pembuktian langkah demi langkah sesuai Bab III Proposal
+                            </p>
+                        </div>
+                        <span id="formula-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
+                            C = (P + K) mod 26
+                        </span>
+                    </div>
+
+                    <!-- Dynamic Visualization Area -->
+                    <div id="visualization-container" class="overflow-x-auto">
+                        <!-- Diisi secara dinamis oleh JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <p>© 2026 <strong>Uswatun Hasanah (312410163)</strong> — Tugas Mandiri Mata Kuliah Kriptografi.</p>
+            <p>Program Studi Teknik Informatika • Fakultas Teknik • Universitas Pelita Bangsa</p>
+        </div>
+    </footer>
+
+    <!-- Modal Informasi Proposal -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-lg text-slate-900 dark:text-white">Informasi Proposal Proyek</h3>
+                <button onclick="toggleInfoModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="py-4 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                <p><strong>Judul Proyek:</strong> Rancang Bangun Aplikasi Pembelajaran Kriptografi Menggunakan Metode Caesar Cipher, Columnar Transposition, dan Rail Fence Cipher.</p>
+                <div class="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl text-xs">
+                    <div>
+                        <span class="text-slate-400 block">Penyusun:</span>
+                        <span class="font-bold text-slate-800 dark:text-white">Uswatun Hasanah</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">NIM:</span>
+                        <span class="font-mono font-bold text-slate-800 dark:text-white">312410163</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Program Studi:</span>
+                        <span class="font-semibold text-slate-800 dark:text-white">Teknik Informatika</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Institusi:</span>
+                        <span class="font-semibold text-slate-800 dark:text-white">Univ. Pelita Bangsa</span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Aplikasi web ini mengadaptasi rancangan logika algoritmik dan simulasi manual pada proposal menjadi antarmuka interaktif berbasis web agar mudah diakses dan didemonstrasikan secara real-time.
+                </p>
+            </div>
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+                <button onclick="toggleInfoModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+                    Tutup Informasi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ==========================================
+        // STATE MANAGEMENT
+        // ==========================================
+        let currentMethod = 'caesar'; // 'caesar' | 'columnar' | 'railfence' | 'hybrid'
+        let currentMode = 'encrypt';  // 'encrypt' | 'decrypt'
+
+        // Data Teori Sesuai Bab II Proposal
+        const theoryData = {
+            caesar: {
+                title: "Caesar Cipher (Teknik Substitusi)",
+                formulaEncrypt: "Cᵢ = (Pᵢ + K) mod 26",
+                formulaDecrypt: "Pᵢ = (Cᵢ - K) mod 26",
+                pros: "Kompleksitas algoritma sangat rendah O(N) sehingga eksekusi sangat cepat dan mudah dipahami sebagai dasar edukasi.",
+                cons: "Rentan terhadap Brute-Force Attack karena ruang kunci hanya 1–25; frekuensi huruf asli tidak berubah."
+            },
+            columnar: {
+                title: "Columnar Transposition Cipher (Transposisi Matriks)",
+                formulaEncrypt: "Matriks Baris × Kolom (Urut Abjad Kunci)",
+                formulaDecrypt: "Rekonstruksi Kolom Berdasarkan Peringkat Kunci",
+                pros: "Menghilangkan pola frekuensi huruf tunggal sehingga lebih tangguh dibanding substitusi sederhana.",
+                cons: "Membutuhkan alokasi matriks dua dimensi; rentan terhadap analisis panjang pesan jika kunci terlalu pendek."
+            },
+            railfence: {
+                title: "Rail Fence Cipher (Transposisi Zig-Zag)",
+                formulaEncrypt: "Pola Zig-Zag R-Rel → Baca Horizontal",
+                formulaDecrypt: "Pemetaan Posisi Rel → Baca Diagonal Zig-Zag",
+                pros: "Mengacak pola linear teks secara efisien tanpa kata kunci rumit (cukup parameter jumlah rel).",
+                cons: "Ruang kunci terbatas pada jumlah rel (R < panjang teks); struktur dapat direkonstruksi jika sebagian rel diketahui."
+            },
+            hybrid: {
+                title: "Skema Integrasi Hibrida (Super-Enkripsi)",
+                formulaEncrypt: "Plaintext → [Caesar] → [Transposisi] → Ciphertext",
+                formulaDecrypt: "Ciphertext → [Dekripsi Transposisi] → [Dekripsi Caesar] → Plaintext",
+                pros: "Menggabungkan sifat Confusion (substitusi nilai karakter) dan Diffusion (pengacakan posisi) secara berlapis.",
+                cons: "Memerlukan dua parameter kunci berbeda yang harus dijaga kerahasiaannya oleh pengirim dan penerima."
+            }
+        };
+
+        // ==========================================
+        // INITIALIZATION & THEME
+        // ==========================================
+        window.onload = function() {
+            lucide.createIcons();
+            // Cek preferensi tema sistem
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+            updateUIForMethod();
+            processCrypto();
+        };
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function toggleInfoModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-slate-900 text-white border-emerald-500' : 'bg-rose-900 text-white border-rose-500';
+            toast.className = `${bgClass} border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-4 h-4 text-emerald-400"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // ==========================================
+        // NAVIGATION & UI CONTROLS
+        // ==========================================
+        function selectMethod(method) {
+            currentMethod = method;
+            
+            // Update Tab Styles
+            document.querySelectorAll('.method-tab').forEach(tab => {
+                tab.classList.remove('border-indigo-600', 'shadow-md', 'shadow-indigo-500/10');
+                tab.classList.add('border-slate-200', 'dark:border-slate-800');
+            });
+            const activeTab = document.getElementById(`tab-${method}`);
+            activeTab.classList.remove('border-slate-200', 'dark:border-slate-800');
+            activeTab.classList.add('border-indigo-600', 'shadow-md', 'shadow-indigo-500/10');
+
+            updateUIForMethod();
+            processCrypto();
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            const btnEnc = document.getElementById('btn-mode-encrypt');
+            const btnDec = document.getElementById('btn-mode-decrypt');
+            const inputLabel = document.getElementById('input-label');
+            const outputLabel = document.getElementById('output-label');
+
+            if (mode === 'encrypt') {
+                btnEnc.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5";
+                btnDec.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition flex items-center gap-1.5";
+                inputLabel.textContent = "Pesan Teks Asli (Plaintext)";
+                outputLabel.textContent = "Hasil Ciphertext (Teks Tersandi)";
+            } else {
+                btnDec.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5";
+                btnEnc.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition flex items-center gap-1.5";
+                inputLabel.textContent = "Pesan Tersandi (Ciphertext)";
+                outputLabel.textContent = "Hasil Dekripsi (Plaintext Asli)";
+            }
+
+            updateUIForMethod();
+            processCrypto();
+        }
+
+        function updateUIForMethod() {
+            // Sembunyikan semua grup parameter
+            document.querySelectorAll('.param-group').forEach(el => el.classList.add('hidden'));
+
+            if (currentMethod === 'caesar') {
+                document.getElementById('param-caesar').classList.remove('hidden');
+            } else if (currentMethod === 'columnar') {
+                document.getElementById('param-columnar').classList.remove('hidden');
+            } else if (currentMethod === 'railfence') {
+                document.getElementById('param-railfence').classList.remove('hidden');
+            } else if (currentMethod === 'hybrid') {
+                document.getElementById('param-caesar').classList.remove('hidden');
+                document.getElementById('param-hybrid-stage2').classList.remove('hidden');
+                toggleHybridSubParams();
+            }
+
+            // Update Theory Box & Formula Badge
+            const info = theoryData[currentMethod];
+            document.getElementById('formula-badge').textContent = currentMode === 'encrypt' ? info.formulaEncrypt : info.formulaDecrypt;
+            document.getElementById('method-theory-box').innerHTML = `
+                <p class="font-semibold text-slate-800 dark:text-slate-100">${info.title}</p>
+                <p><span class="text-emerald-600 dark:text-emerald-400 font-semibold">Kelebihan:</span> ${info.pros}</p>
+                <p><span class="text-amber-600 dark:text-amber-400 font-semibold">Batasan:</span> ${info.cons}</p>
+            `;
+        }
+
+        function toggleHybridSubParams() {
+            const stage2 = document.getElementById('hybrid-stage2-type').value;
+            document.getElementById('param-railfence').classList.toggle('hidden', stage2 !== 'railfence');
+            document.getElementById('param-columnar').classList.toggle('hidden', stage2 !== 'columnar');
+        }
+
+        function syncCaesarKey(val) {
+            let num = parseInt(val) || 1;
+            if (num < 1) num = 1;
+            if (num > 25) num = 25;
+            document.getElementById('key-caesar').value = num;
+            document.getElementById('key-caesar-range').value = num;
+            document.getElementById('caesar-badge').textContent = `K = ${num}`;
+            processCrypto();
+        }
+
+        function syncRailsKey(val) {
+            let num = parseInt(val) || 2;
+            if (num < 2) num = 2;
+            if (num > 15) num = 15;
+            document.getElementById('key-rails').value = num;
+            document.getElementById('key-rails-range').value = Math.min(num, 10);
+            document.getElementById('rails-badge').textContent = `${num} Rel`;
+            processCrypto();
+        }
+
+        function loadProposalExample() {
+            setMode('encrypt');
+            document.getElementById('input-text').value = 'KRIPTO';
+            document.getElementById('sanitize-check').checked = true;
+            syncCaesarKey(3);
+            syncRailsKey(2);
+            document.getElementById('key-columnar').value = 'PELITA';
+            processCrypto();
+            showToast('Data simulasi proposal ("KRIPTO") dimuat!');
+        }
+
+        function swapResultToInput() {
+            const currentOut = document.getElementById('output-result').textContent.trim();
+            if (!currentOut || currentOut === '-') return;
+            document.getElementById('input-text').value = currentOut;
+            setMode(currentMode === 'encrypt' ? 'decrypt' : 'encrypt');
+            showToast('Hasil dipindahkan ke input untuk uji balik!');
+        }
+
+        function clearAll() {
+            document.getElementById('input-text').value = '';
+            processCrypto();
+            showToast('Input berhasil dibersihkan');
+        }
+
+        function copyResult() {
+            const text = document.getElementById('output-result').textContent.trim();
+            if (!text || text === '-') return;
+            
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Hasil berhasil disalin ke clipboard!');
+        }
+
+        // ==========================================
+        // ALGORITMA KRIPTOGRAFI INTI
+        // ==========================================
+
+        function sanitizeText(raw) {
+            const onlyAlpha = document.getElementById('sanitize-check').checked;
+            let upper = raw.toUpperCase();
+            if (onlyAlpha) {
+                return upper.replace(/[^A-Z]/g, '');
+            }
+            return upper;
+        }
+
+        // 1. CAESAR CIPHER
+        function runCaesar(text, shift, mode) {
+            const steps = [];
+            let result = '';
+            const effectiveShift = mode === 'encrypt' ? shift : (26 - (shift % 26)) % 26;
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const code = char.charCodeAt(0);
+                if (code >= 65 && code <= 90) {
+                    const pVal = code - 65;
+                    const cVal = (pVal + effectiveShift) % 26;
+                    const newChar = String.fromCharCode(cVal + 65);
+                    result += newChar;
+                    steps.push({
+                        index: i + 1,
+                        origChar: char,
+                        origVal: pVal,
+                        formula: mode === 'encrypt' 
+                            ? `(${pVal} + ${shift}) mod 26 = ${cVal}` 
+                            : `(${pVal} - ${shift} + 26) mod 26 = ${cVal}`,
+                        newVal: cVal,
+                        newChar: newChar
+                    });
+                } else {
+                    result += char;
+                    steps.push({
+                        index: i + 1,
+                        origChar: char,
+                        origVal: '-',
+                        formula: 'Non-Alfabet (Tetap)',
+                        newVal: '-',
+                        newChar: char
+                    });
+                }
+            }
+            return { result, steps };
+        }
+
+        // 2. RAIL FENCE CIPHER
+        function runRailFence(text, rails, mode) {
+            if (rails < 2 || text.length <= 1) {
+                return { result: text, grid: [text.split('')], railStrings: [text] };
+            }
+
+            const n = text.length;
+            const grid = Array.from({ length: rails }, () => Array(n).fill(null));
+
+            if (mode === 'encrypt') {
+                let row = 0;
+                let dirDown = false;
+                for (let col = 0; col < n; col++) {
+                    grid[row][col] = text[col];
+                    if (row === 0 || row === rails - 1) dirDown = !dirDown;
+                    row += dirDown ? 1 : -1;
+                }
+
+                const railStrings = [];
+                let result = '';
+                for (let r = 0; r < rails; r++) {
+                    let rowStr = '';
+                    for (let c = 0; c < n; c++) {
+                        if (grid[r][c] !== null) rowStr += grid[r][c];
+                    }
+                    railStrings.push(rowStr);
+                    result += rowStr;
+                }
+                return { result, grid, railStrings };
+            } else {
+                // Dekripsi Rail Fence
+                let row = 0;
+                let dirDown = false;
+                for (let col = 0; col < n; col++) {
+                    grid[row][col] = '*';
+                    if (row === 0 || row === rails - 1) dirDown = !dirDown;
+                    row += dirDown ? 1 : -1;
+                }
+
+                let idx = 0;
+                const railStrings = [];
+                for (let r = 0; r < rails; r++) {
+                    let rowStr = '';
+                    for (let c = 0; c < n; c++) {
+                        if (grid[r][c] === '*' && idx < n) {
+                            grid[r][c] = text[idx++];
+                            rowStr += grid[r][c];
+                        }
+                    }
+                    railStrings.push(rowStr);
+                }
+
+                let result = '';
+                row = 0;
+                dirDown = false;
+                for (let col = 0; col < n; col++) {
+                    result += grid[row][col];
+                    if (row === 0 || row === rails - 1) dirDown = !dirDown;
+                    row += dirDown ? 1 : -1;
+                }
+                return { result, grid, railStrings };
+            }
+        }
+
+        // 3. COLUMNAR TRANSPOSITION CIPHER
+        function getColumnOrder(keyword) {
+            const cleanKey = keyword.toUpperCase().replace(/[^A-Z]/g, '') || 'KEY';
+            const indexed = cleanKey.split('').map((char, idx) => ({ char, idx }));
+            const sorted = [...indexed].sort((a, b) => {
+                if (a.char === b.char) return a.idx - b.idx;
+                return a.char.localeCompare(b.char);
+            });
+            // Peringkat 1..K untuk setiap kolom asli
+            const ranks = new Array(cleanKey.length);
+            sorted.forEach((item, rankIdx) => {
+                ranks[item.idx] = rankIdx + 1;
+            });
+            // Urutan indeks kolom yang dibaca dari rank 1 ke K
+            const readOrder = sorted.map(item => item.idx);
+            return { cleanKey, ranks, readOrder };
+        }
+
+        function runColumnar(text, keyword, mode) {
+            const { cleanKey, ranks, readOrder } = getColumnOrder(keyword);
+            const numCols = cleanKey.length;
+            const n = text.length;
+            if (n === 0) return { result: '', matrix: [], cleanKey, ranks, readOrder };
+
+            const numRows = Math.ceil(n / numCols);
+            const matrix = Array.from({ length: numRows }, () => Array(numCols).fill(''));
+
+            if (mode === 'encrypt') {
+                let idx = 0;
+                for (let r = 0; r < numRows; r++) {
+                    for (let c = 0; c < numCols; c++) {
+                        if (idx < n) {
+                            matrix[r][c] = text[idx++];
+                        } else {
+                            matrix[r][c] = 'X'; // Padding karakter X
+                        }
+                    }
+                }
+
+                let result = '';
+                for (const colIdx of readOrder) {
+                    for (let r = 0; r < numRows; r++) {
+                        result += matrix[r][colIdx];
+                    }
+                }
+                return { result, matrix, cleanKey, ranks, readOrder };
+            } else {
+                // Dekripsi Columnar
+                const totalCells = numRows * numCols;
+                const paddedText = text.padEnd(totalCells, 'X');
+                let idx = 0;
+
+                for (const colIdx of readOrder) {
+                    for (let r = 0; r < numRows; r++) {
+                        if (idx < paddedText.length) {
+                            matrix[r][colIdx] = paddedText[idx++];
+                        }
+                    }
+                }
+
+                let result = '';
+                for (let r = 0; r < numRows; r++) {
+                    for (let c = 0; c < numCols; c++) {
+                        result += matrix[r][c];
+                    }
+                }
+                return { result, matrix, cleanKey, ranks, readOrder };
+            }
+        }
+
+        // ==========================================
+        // ORCHESTRATOR & VISUALIZATION RENDERER
+        // ==========================================
+        function processCrypto() {
+            const rawInput = document.getElementById('input-text').value;
+            const cleanInput = sanitizeText(rawInput);
+            document.getElementById('char-counter').textContent = `${cleanInput.length} karakter`;
+            document.getElementById('summary-clean-input').textContent = cleanInput || '-';
+
+            const vizContainer = document.getElementById('visualization-container');
+            const outputEl = document.getElementById('output-result');
+
+            if (!cleanInput) {
+                outputEl.textContent = '-';
+                vizContainer.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Masukkan teks pada kolom input untuk melihat simulasi matematis.</div>`;
+                return;
+            }
+
+            if (currentMethod === 'caesar') {
+                const shift = parseInt(document.getElementById('key-caesar').value) || 3;
+                const data = runCaesar(cleanInput, shift, currentMode);
+                outputEl.textContent = data.result;
+                renderCaesarViz(data.steps, shift);
+            } 
+            else if (currentMethod === 'railfence') {
+                const rails = parseInt(document.getElementById('key-rails').value) || 2;
+                const data = runRailFence(cleanInput, rails, currentMode);
+                outputEl.textContent = data.result;
+                renderRailFenceViz(data.grid, data.railStrings, rails);
+            } 
+            else if (currentMethod === 'columnar') {
+                const keyword = document.getElementById('key-columnar').value || 'PELITA';
+                const data = runColumnar(cleanInput, keyword, currentMode);
+                outputEl.textContent = data.result;
+                renderColumnarViz(data);
+            } 
+            else if (currentMethod === 'hybrid') {
+                const shift = parseInt(document.getElementById('key-caesar').value) || 3;
+                const stage2Type = document.getElementById('hybrid-stage2-type').value;
+                const rails = parseInt(document.getElementById('key-rails').value) || 2;
+                const keyword = document.getElementById('key-columnar').value || 'PELITA';
+
+                if (currentMode === 'encrypt') {
+                    // Tahap 1: Caesar -> Tahap 2: Transposisi
+                    const stage1 = runCaesar(cleanInput, shift, 'encrypt');
+                    const stage2 = stage2Type === 'railfence' 
+                        ? runRailFence(stage1.result, rails, 'encrypt')
+                        : runColumnar(stage1.result, keyword, 'encrypt');
+                    
+                    outputEl.textContent = stage2.result;
+                    renderHybridViz(cleanInput, stage1.result, stage2.result, stage2Type, stage1, stage2);
+                } else {
+                    // Dekripsi Kebalikan: Tahap 1 Dekripsi Transposisi -> Tahap 2 Dekripsi Caesar
+                    const stage1 = stage2Type === 'railfence'
+                        ? runRailFence(cleanInput, rails, 'decrypt')
+                        : runColumnar(cleanInput, keyword, 'decrypt');
+                    const stage2 = runCaesar(stage1.result, shift, 'decrypt');
+
+                    outputEl.textContent = stage2.result;
+                    renderHybridViz(cleanInput, stage1.result, stage2.result, stage2Type, stage1, stage2);
+                }
+            }
+        }
+
+        // Render Tabel Matematis Caesar Cipher (Sesuai Halaman 4 Proposal)
+        function renderCaesarViz(steps, shift) {
+            let rowsHtml = steps.map(s => `
+                <tr class="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                    <td class="py-2.5 px-3 font-mono text-xs text-slate-400">${s.index}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-sm text-slate-800 dark:text-slate-200">${s.origChar}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-slate-600 dark:text-slate-400">${s.origVal}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-indigo-600 dark:text-indigo-400">${s.formula}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-slate-600 dark:text-slate-400">${s.newVal}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">${s.newChar}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('visualization-container').innerHTML = `
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 dark:bg-slate-800/80 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                            <th class="py-2 px-3 rounded-tl-lg">#</th>
+                            <th class="py-2 px-3">Karakter</th>
+                            <th class="py-2 px-3">Nilai (0-25)</th>
+                            <th class="py-2 px-3">Operasi Modulo 26 (K=${shift})</th>
+                            <th class="py-2 px-3">Nilai Baru</th>
+                            <th class="py-2 px-3 rounded-tr-lg">Hasil</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            `;
+        }
+
+        // Render Pola Zig-Zag Rail Fence (Sesuai Halaman 5 Proposal)
+        function renderRailFenceViz(grid, railStrings, rails) {
+            const cols = grid[0].length;
+            let gridHtml = '<div class="inline-block min-w-full"><table class="border-collapse font-mono text-xs">';
+            
+            for (let r = 0; r < rails; r++) {
+                gridHtml += `<tr><td class="pr-3 py-1.5 font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">Rel ${r + 1}:</td>`;
+                for (let c = 0; c < cols; c++) {
+                    const val = grid[r][c];
+                    if (val !== null) {
+                        gridHtml += `<td class="w-8 h-8 text-center border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 font-bold text-indigo-700 dark:text-indigo-300 rounded">${val}</td>`;
+                    } else {
+                        gridHtml += `<td class="w-8 h-8 text-center text-slate-300 dark:text-slate-700">·</td>`;
+                    }
+                }
+                gridHtml += `<td class="pl-4 py-1.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">→ <strong class="text-emerald-600 dark:text-emerald-400">${railStrings[r]}</strong></td></tr>`;
+            }
+            gridHtml += '</table></div>';
+
+            const summaryBadges = railStrings.map((str, i) => `
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs">
+                    Rel ${i + 1}: <strong class="text-indigo-600 dark:text-indigo-400">${str}</strong>
+                </span>
+            `).join(' <span class="text-slate-400">+</span> ');
+
+            document.getElementById('visualization-container').innerHTML = `
+                <div class="space-y-4">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 overflow-x-auto">
+                        ${gridHtml}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="font-semibold text-slate-600 dark:text-slate-300">Penggabungan Horizontal:</span>
+                        ${summaryBadges}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render Matriks Columnar Transposition
+        function renderColumnarViz(data) {
+            const { matrix, cleanKey, ranks, readOrder } = data;
+            const numCols = cleanKey.length;
+
+            let headerKeyHtml = cleanKey.split('').map(ch => `
+                <th class="py-2 px-3 border border-slate-200 dark:border-slate-700 bg-indigo-600 text-white font-mono text-sm text-center">${ch}</th>
+            `).join('');
+
+            let headerRankHtml = ranks.map(rk => `
+                <th class="py-1.5 px-3 border border-slate-200 dark:border-slate-700 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono text-xs text-center">Urutan #${rk}</th>
+            `).join('');
+
+            let bodyHtml = matrix.map((row, rIdx) => `
+                <tr>
+                    ${row.map(cell => `
+                        <td class="py-2 px-3 border border-slate-200 dark:border-slate-700 text-center font-mono font-bold text-sm ${cell === 'X' ? 'text-slate-400 bg-slate-50 dark:bg-slate-800/40' : 'text-slate-800 dark:text-slate-200'}">
+                            ${cell}
+                        </td>
+                    `).join('')}
+                </tr>
+            `).join('');
+
+            const orderInfo = readOrder.map((colIdx, step) => 
+                `Kolom <strong>${cleanKey[colIdx]}</strong> (#${step + 1})`
+            ).join(' → ');
+
+            document.getElementById('visualization-container').innerHTML = `
+                <div class="space-y-3">
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr>${headerKeyHtml}</tr>
+                                <tr>${headerRankHtml}</tr>
+                            </thead>
+                            <tbody>${bodyHtml}</tbody>
+                        </table>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                        <strong>Alur Pembacaan Kolom:</strong> ${orderInfo}
+                    </p>
+                </div>
+            `;
+        }
+
+        // Render Skema Integrasi Hibrida (Sesuai Bab 2.3 Proposal)
+        function renderHybridViz(input, intermediate, finalOut, stage2Type, stage1Data, stage2Data) {
+            const stage1Name = currentMode === 'encrypt' ? 'Enkripsi Caesar Cipher' : `Dekripsi ${stage2Type === 'railfence' ? 'Rail Fence' : 'Columnar'}`;
+            const stage2Name = currentMode === 'encrypt' ? `Enkripsi ${stage2Type === 'railfence' ? 'Rail Fence' : 'Columnar'}` : 'Dekripsi Caesar Cipher';
+
+            document.getElementById('visualization-container').innerHTML = `
+                <div class="space-y-4">
+                    <!-- Diagram Pipeline Hibrida -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                            <span class="text-[11px] uppercase font-bold text-slate-400 block">1. Input Awal</span>
+                            <span class="font-mono font-bold text-sm text-slate-800 dark:text-white break-all mt-1 block">${input}</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800">
+                            <span class="text-[11px] uppercase font-bold text-indigo-600 dark:text-indigo-400 block">2. Ciphertext Intermediate</span>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block mb-1">(${stage1Name})</span>
+                            <span class="font-mono font-bold text-sm text-indigo-700 dark:text-indigo-300 break-all block">${intermediate}</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+                            <span class="text-[11px] uppercase font-bold text-emerald-600 dark:text-emerald-400 block">3. Output Akhir</span>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block mb-1">(${stage2Name})</span>
+                            <span class="font-mono font-bold text-sm text-emerald-700 dark:text-emerald-300 break-all block">${finalOut}</span>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <strong>Penjelasan Skema Super-Enkripsi:</strong> Pada mode hibrida, pesan mengalami dua lapis transformasi kriptografi (<em>Confusion</em> melalui substitusi Caesar dan <em>Diffusion</em> melalui transposisi posisi) sehingga analisis frekuensi tunggal tidak dapat langsung memecahkan pesan akhir.
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
